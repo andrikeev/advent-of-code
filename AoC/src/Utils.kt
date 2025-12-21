@@ -5,6 +5,7 @@ import kotlin.math.abs
 import kotlin.system.exitProcess
 
 typealias Point = Pair<Int, Int>
+typealias Point3D = Triple<Int, Int, Int>
 typealias Position = Pair<Point, Direction>
 typealias Position8 = Pair<Point, Direction8>
 typealias CharGrid = Array<CharArray>
@@ -28,17 +29,25 @@ fun expect(actual: Any, expected: Any) {
             """.trimIndent(),
         )
         exitProcess(1)
+    } else {
+        println("Test passed")
     }
 }
 
 interface Day {
+    val testInput: String
+        get() = ""
+    val test1Input: String
+        get() = testInput
+    val test2Input: String
+        get() = testInput
     private val input: List<String>
         get() = readInput(this::class.qualifiedName.orEmpty().replace('.', '/'))
 
     fun part1(input: List<String>): Any
     fun part2(input: List<String>): Any = Unit
-    fun test1(input: String, expected: Any) = expect(part1(testInput(input)), expected)
-    fun test2(input: String, expected: Any) = expect(part2(testInput(input)), expected)
+    fun test1(input: String = test1Input, expected: Any) = expect(part1(testInput(input)), expected)
+    fun test2(input: String = test2Input, expected: Any) = expect(part2(testInput(input)), expected)
     fun result1() = println("Part 1: ${part1(input)}")
     fun result2() = println("Part 2: ${part2(input)}")
 }
