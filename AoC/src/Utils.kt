@@ -1,8 +1,13 @@
 import java.io.File
 import java.math.BigInteger
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.security.MessageDigest
 import kotlin.math.abs
 import kotlin.system.exitProcess
+import kotlin.time.measureTimedValue
 
 typealias Point = Pair<Int, Int>
 typealias Point3D = Triple<Int, Int, Int>
@@ -13,8 +18,33 @@ typealias IntGrid = Array<IntArray>
 typealias LongGrid = Array<LongArray>
 typealias Grid<T> = Array<Array<T>>
 
-fun readInput(name: String) =
-    File("res", "$name.txt").readLines()
+fun readInput(name: String): List<String> {
+    val resDir = listOf(File("res"), File("AoC/res")).firstOrNull(File::isDirectory) ?: File("res")
+    val file = File(resDir, "$name.txt")
+    if (!file.exists()) {
+        downloadInput(name, file)
+    }
+    return file.readLines()
+}
+
+private fun downloadInput(name: String, file: File) {
+    val (year, day) = Regex("""Year(\d{4})/Day(\d{2})""").matchEntire(name)?.destructured
+        ?: error("Input file $file not found")
+    val cookie = System.getenv("AOC_SESSION")
+        ?: File(System.getProperty("user.home"), ".aoc-cache/session.cookie").takeIf(File::exists)?.readText()
+        ?: error("Input file $file not found and no session cookie in AOC_SESSION or ~/.aoc-cache/session.cookie")
+    val request = HttpRequest.newBuilder(URI("https://adventofcode.com/$year/day/${day.toInt()}/input"))
+        .header("Cookie", "session=${cookie.trim().removePrefix("session=")}")
+        .header("User-Agent", "aoc-kotlin")
+        .build()
+    val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
+    check(response.statusCode() == 200) {
+        "Failed to download input for $name: HTTP ${response.statusCode()} ${response.body().trim()}"
+    }
+    file.parentFile.mkdirs()
+    file.writeText(response.body())
+    println("Input downloaded to $file")
+}
 
 fun testInput(input: String) =
     input.trimIndent().lines()
@@ -48,8 +78,14 @@ interface Day {
     fun part2(input: List<String>): Any = Unit
     fun test1(input: String = test1Input, expected: Any) = expect(part1(testInput(input)), expected)
     fun test2(input: String = test2Input, expected: Any) = expect(part2(testInput(input)), expected)
-    fun result1() = println("Part 1: ${part1(input)}")
-    fun result2() = println("Part 2: ${part2(input)}")
+    fun result1() = printResult(1, ::part1)
+    fun result2() = printResult(2, ::part2)
+
+    private fun printResult(part: Int, solve: (List<String>) -> Any) {
+        val input = input
+        val (result, duration) = measureTimedValue { solve(input) }
+        println("Part $part: $result ($duration)")
+    }
 }
 
 fun List<String>.split(predicate: (String) -> Boolean): List<List<String>> {
