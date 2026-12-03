@@ -6,3 +6,4 @@
 # except the generated tile images, which are committed and shown in the README.
 .aoc_tiles/*
 !.aoc_tiles/tiles/
+/res/
