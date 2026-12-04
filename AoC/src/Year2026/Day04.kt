@@ -12,31 +12,29 @@ private object Day04 : Day {
         ???
     """
 
-    private fun solve(line: String): Int {
-        var r = line.length
-        var i = 1
-        while (i < line.length) {
-            val length = line.length - i
-            val groups = line.chunked(length)
-            var f = true
-            for (j in 0..<length) {
-                var c = '?'
-                groups.forEach {
-                    val c2 = it.getOrElse(j) { '?' }
-                    when {
-                        c2 == '?' -> Unit
-                        c == '?' -> c = c2
-                        c != c2 -> f = false
-                    }
-                }
-            }
-            if (f) {
-                r = length
-            }
-            i++
-        }
+    private fun fitsPeriod(line: String, period: Int): Boolean {
+        val pattern = CharArray(period) { '?' }
+        for (index in line.indices) {
+            val color = line[index]
+            if (color == '?') continue
 
-        return r
+            val slot = index % period
+            val known = pattern[slot]
+            if (known != '?' && known != color) {
+                return false
+            }
+            pattern[slot] = color
+        }
+        return true
+    }
+
+    private fun solve(line: String): Int {
+        for (i in 1..<line.length) {
+            if (fitsPeriod(line, i)) {
+                return i
+            }
+        }
+        return line.length
     }
 
     override fun part1(input: List<String>): Int {
