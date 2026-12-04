@@ -2,10 +2,10 @@
 
 <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 230/556 ⭐
+  Advent of Code - 232/558 ⭐
 </h1>
 <h1 align="center">
-  2026 - 6 ⭐ - Kotlin
+  2026 - 8 ⭐ - Kotlin
 </h1>
 <a href="AoC/src/Year2026/Day01.kt">
   <img src=".aoc_tiles/tiles/2026/01.png" width="203px">
@@ -15,6 +15,9 @@
 </a>
 <a href="AoC/src/Year2026/Day03.kt">
   <img src=".aoc_tiles/tiles/2026/03.png" width="203px">
+</a>
+<a href="AoC/src/Year2026/Day04.kt">
+  <img src=".aoc_tiles/tiles/2026/04.png" width="203px">
 </a>
 <h1 align="center">
   2025 - 14 ⭐ - Kotlin
