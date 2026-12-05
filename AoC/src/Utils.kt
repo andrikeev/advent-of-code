@@ -399,7 +399,8 @@ inline fun <T, R> bfs(
             if (finished(current)) {
                 return
             }
-            toVisit.addAll(next(current))
+            val next = next(current).filter { key(it) !in visited }
+            toVisit.addAll(next)
         }
     }
 }
